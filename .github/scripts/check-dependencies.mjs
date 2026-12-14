@@ -1,6 +1,6 @@
 // The site serves local libraries directly. It has no npm lockfile to audit.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const files = [
   // Path, SHA-256 of the reviewed file, public package versions or upstream commits.
@@ -32,10 +32,20 @@ const actions = {
   'actions/checkout': { commit: '11d5960a326750d5838078e36cf38b85af677262', version: '4.4.0' },
   'actions/setup-node': { commit: '49933ea5288caeca8642d1e84afbd3f7d6820020', version: '4.4.0' }
 };
-const workflow = readFileSync('.github/workflows/refresh-articles.yml', 'utf8');
-for (const [, name, commit] of workflow.matchAll(/uses:\s+(\S+)@(\S+)/g)) {
-  if (actions[name]?.commit !== commit) throw new Error('Review the action and update its pinned commit. ' + name);
-  const { version } = actions[name];
+const checkedActions = new Set();
+for (const file of readdirSync('.github/workflows')) {
+  if (!/\.ya?ml$/.test(file)) continue;
+  const workflow = readFileSync('.github/workflows/' + file, 'utf8');
+  for (const [, ref] of workflow.matchAll(/^\s*(?:-\s*)?uses:\s*['"]?([^\s'"#]+)/gm)) {
+    const name = ref.split('@')[0];
+    if (!Object.hasOwn(actions, name) || ref !== name + '@' + actions[name].commit) {
+      throw new Error('Review the action and its pinned commit in ' + file + ' — ' + name);
+    }
+    checkedActions.add(name);
+  }
+}
+for (const name of checkedActions) {
+  const { commit, version } = actions[name];
   checks.push({ label: name, query: { commit } });
   checks.push({ label: name + '@' + version, query: { package: { ecosystem: 'GitHub Actions', name }, version } });
 }

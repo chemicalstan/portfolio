@@ -2554,8 +2554,12 @@ footer .footer-social li a {
 footer .copyright span {
 	display: inline-block;
 }
+footer .copyright .motto {
+	letter-spacing: .2em;
+}
 footer .copyright span::after {
 	content: "|";
+	letter-spacing: normal;
 	display: inline-block;
 	padding: 0 1rem 0 1.2rem;
 	color: rgba(255, 255, 255, 0.1);
@@ -2569,15 +2573,19 @@ footer .copyright span:last-child::after {
  * footer
  * -------------------------------------------------------------------
  */
-@media only screen and (max-width:768px) {
-	footer {
+@media only screen and (max-width:1024px) {
+	footer .copyright,
+	footer .social {
+		width: 100%;
 		text-align: center;
 	}
 	footer .social {
-		display: block;
-		width: 100%;
-		text-align: center;
 		margin-bottom: 1.5rem;
+	}
+}
+@media only screen and (max-width:600px) {
+	footer {
+		text-align: center;
 	}
 	footer .copyright span {
 		display: block;

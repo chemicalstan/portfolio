@@ -14,7 +14,7 @@ Open [the homepage](http://127.0.0.1:8000/). The site runs as static files witho
 | --- | --- |
 | Portrait, headline and More About Me button | `index.html` |
 | Introduction, CV button, experience, education and projects | `portfolio/index.html` |
-| Shared menu, theme switch, social links and footer | `js/site.js` |
+| Shared menu, theme switch, social links, copyright and motto | `js/site.js` |
 | Loading animation, menu behaviour and scrolling | `js/main.js` |
 | Gallery and timeline behaviour | `js/portfolio.js` |
 | Blog topics and links | `blog/index.html` and `js/medium-blog.js` |
@@ -52,9 +52,11 @@ The homepage and footer share one link list in `js/site.js`. Medium uses the exi
 
 Learning pages load the bundled React and ReactDOM files before `js/notebook.js` and the page script. Keep the scripts in that order. The editable notes are at the top of each page script.
 
-## Dependency check
+## Site checks
 
-Run `node .github/scripts/check-dependencies.mjs` from the repository root before and after a dependency change. It checks the recorded file hashes and article workflow pins, then queries [OSV](https://osv.dev/) with public versions and upstream commit IDs. It runs locally and adds no scripts to the site.
+The read-only **Site checks** workflow runs on pushes and pull requests. It checks JavaScript syntax, local links, project dialogs, library hashes, workflow actions and known advisories. Wait for it to pass on the branch before merging. GitHub Pages publishes from `main` independently.
+
+Run `node .github/scripts/check-dependencies.mjs` from the repository root before and after a dependency change. It checks the recorded file hashes and action pins in all workflow files, then queries [OSV](https://osv.dev/) with public versions and upstream commit IDs. An unavailable or incomplete advisory response fails the check. The site sends no visitor data to OSV.
 
 When adding or changing a library, check its publisher and release first. Compare the download with the publisher’s checksum when available. Update the inventory in the script after review. The inventory is manual. A clean result covers only listed versions and known advisories. The legacy Modernizr, Pace and FitText entries use upstream tags, so review any local changes to those files separately.
 

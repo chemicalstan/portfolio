@@ -178,11 +178,12 @@
       </section>
 
       <div class="row">
-        <div class="col-six tab-full pull-right social">
+        <div class="col-five tab-full pull-right social">
           <ul class="footer-social">${socials}</ul>
         </div>
-        <div class="col-six tab-full copyright">
+        <div class="col-seven tab-full copyright">
           <span>© Copyright ${new Date().getFullYear()}</span>
+          <span class="motto">EXTREME OWNERSHIP</span>
           <span>Chemical Stan</span>
         </div>
         <div id="go-top">
