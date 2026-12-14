@@ -17,11 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
+      - name: Check out the exact public commit
+        run: |
+          git init --quiet
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          node --version
 
       - name: Check page and asset paths
         run: node .github/scripts/check-links.mjs
@@ -30,13 +32,15 @@ jobs:
         run: node .github/scripts/fetch-articles.mjs
 
       - name: Commit if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if ! git diff --quiet articles.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add articles.json
             git commit -m "refresh articles"
-            git push
+            git -c credential.helper='!gh auth git-credential' push origin "HEAD:$GITHUB_REF"
           else
             echo "articles.json unchanged"
           fi

@@ -56,7 +56,9 @@ Learning pages load the bundled React and ReactDOM files before `js/notebook.js`
 
 The read-only **Site checks** workflow runs on pushes and pull requests. It checks JavaScript syntax, local links, project dialogs, library hashes, workflow actions and known advisories. Wait for it to pass on the branch before merging. GitHub Pages publishes from `main` independently.
 
-Run `node .github/scripts/check-dependencies.mjs` from the repository root before and after a dependency change. It checks the recorded file hashes and action pins in all workflow files, then queries [OSV](https://osv.dev/) with public versions and upstream commit IDs. An unavailable or incomplete advisory response fails the check. The site sends no visitor data to OSV.
+Run `node .github/scripts/check-dependencies.mjs` from the repository root before and after a dependency change. It checks the recorded file hashes and flags new workflow actions for review, then queries [OSV](https://osv.dev/) with public versions and upstream commit IDs. An unavailable or incomplete advisory response fails the check. The site sends no visitor data to OSV.
+
+The workflows fetch the exact public commit and use Git and Node.js from the GitHub runner. Only the article commit step receives a token. If you add an action, check its runtime dependencies as well as its release and update the scanner.
 
 When adding or changing a library, check its publisher and release first. Compare the download with the publisher’s checksum when available. Update the inventory in the script after review. The inventory is manual. A clean result covers only listed versions and known advisories. The legacy Modernizr, Pace and FitText entries use upstream tags, so review any local changes to those files separately.
 

@@ -27,27 +27,13 @@ for (const [path, expected, ...releases] of files) {
   }
 }
 
-// Keep the list explicit so private action names never leave the repository.
-const actions = {
-  'actions/checkout': { commit: '11d5960a326750d5838078e36cf38b85af677262', version: '4.4.0' },
-  'actions/setup-node': { commit: '49933ea5288caeca8642d1e84afbd3f7d6820020', version: '4.4.0' }
-};
-const checkedActions = new Set();
+// These workflows use the runner's tools. Review new actions and their dependencies first.
 for (const file of readdirSync('.github/workflows')) {
   if (!/\.ya?ml$/.test(file)) continue;
   const workflow = readFileSync('.github/workflows/' + file, 'utf8');
-  for (const [, ref] of workflow.matchAll(/^\s*(?:-\s*)?uses:\s*['"]?([^\s'"#]+)/gm)) {
-    const name = ref.split('@')[0];
-    if (!Object.hasOwn(actions, name) || ref !== name + '@' + actions[name].commit) {
-      throw new Error('Review the action and its pinned commit in ' + file + ' — ' + name);
-    }
-    checkedActions.add(name);
+  if (/^\s*(?:-\s*)?uses\s*:/m.test(workflow)) {
+    throw new Error('Review the new action and add it to the dependency inventory in ' + file);
   }
-}
-for (const name of checkedActions) {
-  const { commit, version } = actions[name];
-  checks.push({ label: name, query: { commit } });
-  checks.push({ label: name + '@' + version, query: { package: { ecosystem: 'GitHub Actions', name }, version } });
 }
 
 // Send only public library versions and commit IDs to OSV.
