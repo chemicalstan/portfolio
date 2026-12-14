@@ -6,7 +6,7 @@
 
    // Retry an interrupted local image once, including failures before this script ran.
    function retryImage(image) {
-      if (!(image instanceof HTMLImageElement) || image.dataset.retried) return;
+      if (!(image instanceof HTMLImageElement) || !image.src || image.dataset.retried) return;
       var url = new URL(image.src);
       if (url.origin !== location.origin || !url.pathname.startsWith("/images/")) return;
       image.dataset.retried = "true";

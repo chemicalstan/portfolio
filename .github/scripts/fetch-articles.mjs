@@ -56,7 +56,8 @@ async function readFeed(url, articlePrefix) {
 }
 
 // A feed may block a GitHub runner even when visitors can open its articles.
-const cached = existsSync(OUT_FILE) ? JSON.parse(readFileSync(OUT_FILE, 'utf8')).articles : [];
+const cache = existsSync(OUT_FILE) ? JSON.parse(readFileSync(OUT_FILE, 'utf8')) : null;
+const cached = Array.isArray(cache?.articles) ? cache.articles : [];
 
 async function refreshFeed(url, articlePrefix) {
   try {

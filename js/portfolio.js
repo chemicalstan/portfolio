@@ -14,14 +14,6 @@
       });
    }
 
-   // CSS reserves the tile size. Waiting for imagesLoaded would fetch every GIF.
-   if ($.fn.masonry) {
-      $("#folio-wrapper").masonry({ itemSelector: ".folio-item", resize: true });
-      if (window.location.hash === "#contact") {
-         document.getElementById("contact").scrollIntoView();
-      }
-   }
-
    if (!$.fn.magnificPopup) return;
 
    $(".item-wrap a").magnificPopup({

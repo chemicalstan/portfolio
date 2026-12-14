@@ -32,7 +32,7 @@
 
   function articleHTML(article) {
     var id = article.link.split('-').pop();
-    var topic = article.topic || topics[id] || 'Random';
+    var topic = article.topic || (Object.hasOwn(topics, id) ? topics[id] : 'Random');
     var meta = [formatDate(article.pubDate), escapeHtml(topic)];
     if (typeof article.substack === 'string' && article.substack.startsWith('https://chemicalstan.substack.com/p/')) {
       meta.push('<a href="' + escapeHtml(article.substack) +

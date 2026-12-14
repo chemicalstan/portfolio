@@ -29,6 +29,18 @@ function check(path, link) {
 for (const [path, markup] of pages) {
   for (const [, link] of markup.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) check(path, link);
 }
+
+// These bookmarks and project dialogs must survive changes to the timeline and grid.
+const portfolio = pages.get('portfolio/index.html');
+const ids = [...portfolio.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const dialogs = [...portfolio.matchAll(/href=["']#(modal-[^"']+)["']/g)].map(match => match[1]);
+for (const id of ['about', 'resume', 'experience', 'education', 'portfolio', ...dialogs]) {
+  if (ids.filter(value => value === id).length !== 1) {
+    console.error('Expected one target for /portfolio/#' + id);
+    process.exitCode = 1;
+  }
+}
+
 for (const path of files) {
   if (!path.endsWith('.css')) continue;
   const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

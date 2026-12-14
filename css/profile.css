@@ -299,7 +299,8 @@ body > .theme {
   }
 }
 
-[data-mode="dark"] #about {
+[data-mode="dark"] #about,
+[data-mode="dark"] #education {
   background: var(--panel);
 }
 [data-mode="dark"] #about h1 {
@@ -308,7 +309,11 @@ body > .theme {
 [data-mode="dark"] #about .lead {
   color: var(--muted);
 }
-/* Work experience and education use the timeline in main.css. */
+/* Keep the timeline widths unchanged and colour the full section behind each row. */
+#experience {
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface), var(--panel) 55%);
+}
 #experience .timeline-line,
 #education .timeline-content li {
   text-wrap: balance;
@@ -328,11 +333,17 @@ body > .theme {
 }
 [data-mode="dark"] .grey-section {
   background: var(--surface) !important;
+}
+[data-mode="dark"] section.timeline-section {
   color: var(--muted);
 }
-[data-mode="dark"] #resume :is(h1, h3, h4, h4 a, h6) {
+[data-mode="dark"] :is(#experience, #education) :is(h3, h4, h4 a) {
   color: var(--ink);
 }
+#education h4 a:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+section.timeline-section :is(.timeline-header p, .timeline-loc),
 [data-mode="dark"] .timeline-section :is(.timeline-header p, .timeline-loc) {
   color: var(--muted);
 }
@@ -356,7 +367,7 @@ body > .theme {
   margin: auto;
   width: 92%;
 }
-/* The gallery still uses Masonry, the original overlays and Magnific Popup. */
+/* The original block grid handles resizing. Magnific Popup opens the project details. */
 .popup-modal details summary {
   cursor: pointer;
   margin: 1.5rem 3.6rem 0;

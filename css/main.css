@@ -1497,8 +1497,10 @@ header .logo a {
  *
  * ------------------------------------------------------------------- 
  */
-#about {
+#about, #education {
 	background: #FFFFFF;
+}
+#about {
 	padding-top: 12rem;
 	padding-bottom: 15rem;
 }
@@ -1629,7 +1631,10 @@ header .logo a {
  *
  * ------------------------------------------------------------------- 
  */
-#resume {
+section.timeline-section {
+	padding-top: 8rem;
+}
+#experience {
 	padding-top: 12rem;
 }
 
@@ -1804,9 +1809,6 @@ header .logo a {
  * ------------------------------------------------------------------- 
  */
 #portfolio {
-	/* Keep moving tiles inside the gallery while Masonry recalculates its columns. */
-	overflow-x: clip;
-	background: #FFFFFF;
 	padding-bottom: 4rem;
 }
 #portfolio .folio-item {
@@ -1917,6 +1919,12 @@ header .logo a {
 	background: #FFFFFF;
 	position: relative;
 	margin: 0 auto;
+}
+/* Follow the existing project anchors if the popup script fails to load. */
+#folio-wrapper .popup-modal:target {
+	clear: both;
+	display: block !important;
+	color: #6e6e6e;
 }
 .popup-modal .media {
 	position: relative;
