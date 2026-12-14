@@ -55,14 +55,31 @@ async function readFeed(url, articlePrefix) {
     .filter((a) => a.title && a.link.startsWith(articlePrefix));
 }
 
-// Keep the previous cache intact if a feed fails or returns an empty page.
-const [medium, substack] = await Promise.all([
-  readFeed(MEDIUM, 'https://medium.com/@chemicalstan15/'),
-  readFeed(SUBSTACK, 'https://chemicalstan.substack.com/p/')
-]);
-if (!medium.length || !substack.length) {
-  throw new Error('Empty feed. Leaving articles.json untouched.');
+// A feed may block a GitHub runner even when visitors can open its articles.
+const cached = existsSync(OUT_FILE) ? JSON.parse(readFileSync(OUT_FILE, 'utf8')).articles : [];
+
+async function refreshFeed(url, articlePrefix) {
+  try {
+    const articles = await readFeed(url, articlePrefix);
+    if (!articles.length) throw new Error('Empty feed');
+    return articles;
+  } catch (error) {
+    if (!cached.length) throw error;
+    console.warn(`::warning::Using saved articles for ${url}. ${error.message}`);
+    // Rebuild both editions of cross-posts before merging the two sources again.
+    const saved = [];
+    for (const { title, link, pubDate, substack } of cached) {
+      if (link.startsWith(articlePrefix)) saved.push({ title, link, pubDate });
+      if (substack?.startsWith(articlePrefix)) saved.push({ title, link: substack, pubDate });
+    }
+    return saved;
+  }
 }
+
+const [medium, substack] = await Promise.all([
+  refreshFeed(MEDIUM, 'https://medium.com/@chemicalstan15/'),
+  refreshFeed(SUBSTACK, 'https://chemicalstan.substack.com/p/')
+]);
 
 for (const post of crossPosts) {
   const original = medium.find(article => article.link.endsWith('-' + post.mediumId));
@@ -80,12 +97,10 @@ const articles = medium.concat(substack)
   .slice(0, MAX_ARTICLES);
 
 // A refresh with identical content should not create a commit just for the time.
-if (existsSync(OUT_FILE)) {
-  const cached = JSON.parse(readFileSync(OUT_FILE, 'utf8'));
-  if (JSON.stringify(cached.articles) === JSON.stringify(articles)) {
-    console.log('Articles unchanged.');
-    process.exit(0);
-  }
+if (!articles.length) throw new Error('No usable articles. Leaving articles.json untouched.');
+if (JSON.stringify(cached) === JSON.stringify(articles)) {
+  console.log('Articles unchanged.');
+  process.exit(0);
 }
 
 writeFileSync(

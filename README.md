@@ -42,7 +42,7 @@ Add each film once in Movie Catalogue. Copy a film entry, update the cover, link
 
 ### Blog and Learning
 
-GitHub Pages serves the static site from the repository root. No app server or database is required. The Medium and Substack feeds are cached in `articles.json`. Run `node .github/scripts/fetch-articles.mjs` with Node.js 18 or later before publishing. If either feed fails, the previous file stays intact.
+GitHub Pages serves the static site from the repository root. No app server or database is required. The Medium and Substack feeds are cached in `articles.json`. Run `node .github/scripts/fetch-articles.mjs` with Node.js 18 or later before publishing. If a feed fails, the workflow reports a warning and reuses its saved articles. The other feed can still refresh. If a runner cannot fetch a feed, run the same command locally and include the updated file in the next push.
 
 The existing refresh workflow also runs on pushes to main or manual dispatch. For branch-based Pages publishing, a commit from the workflow token does not itself trigger a [Pages rebuild](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site). Include the refreshed file in the next normal deployment.
 
