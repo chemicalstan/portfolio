@@ -1,0 +1,248 @@
+/* Type, forms, headings and timeline markers come from main.css. */
+#root {
+  margin: 3.6rem auto 0;
+  overflow-wrap: anywhere;
+}
+.chapters {
+  margin-bottom: 4.8rem;
+}
+.section-links.chapters {
+  column-gap: 2rem;
+}
+.chapters select {
+  display: none;
+}
+.chapters button[aria-pressed="true"] {
+  border-color: transparent;
+}
+.topic + .topic {
+  margin-top: 4.8rem;
+}
+.role summary,
+.note button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  cursor: pointer;
+  text-align: left;
+  min-height: 4.8rem;
+  width: 100%;
+}
+.role summary {
+  list-style: none;
+  min-height: 6rem;
+}
+.role summary::-webkit-details-marker {
+  display: none;
+}
+.role summary::after {
+  content: "+";
+}
+.role details[open] summary::after {
+  content: "−";
+}
+.role summary::after,
+.note i,
+.note a,
+.details-panel button {
+  color: var(--accent);
+}
+.role summary:hover,
+.note button:hover {
+  color: var(--accent);
+}
+.role li {
+  list-style: none;
+}
+.note {
+  border-bottom: 1px solid var(--line);
+  padding: 1.5rem 0;
+}
+.note h4,
+.note .blog-post-meta {
+  margin: 0;
+}
+.note button {
+  align-items: center;
+}
+.note-body {
+  padding: 1.5rem 0;
+  max-width: 700px;
+}
+.note-body :is(p, ul, pre, .fields) {
+  margin-bottom: 1.5rem;
+}
+.note-body :last-child {
+  margin-bottom: 0;
+}
+.note-body :is(pre, code) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 0;
+  padding: 0;
+}
+.note-body pre {
+  padding: 1.5rem;
+}
+.fields dt {
+  color: var(--accent);
+}
+.fields dd {
+  margin-left: 0;
+}
+.fields div + div {
+  margin-top: 1.5rem;
+}
+.workflow h4 {
+  margin-bottom: 0;
+}
+.workflow .blog-post-meta {
+  margin-bottom: 0.6rem;
+}
+.tool-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.4rem;
+}
+.map-toolbar,
+.faq-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2.4rem;
+  margin-bottom: 3.6rem;
+}
+#root :is(input, select) {
+  box-sizing: border-box;
+  transition-property: color, border-color, background-color;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+.map-toolbar input,
+.faq-toolbar input {
+  flex: 1;
+}
+.faq-toolbar select {
+  max-width: 26rem;
+}
+.map-toolbar .chapters {
+  min-height: 6rem;
+  margin: 0;
+}
+.chapters button, .model-grid .model-tile {
+  transition-property: color, border-color;
+}
+.ml main:has(.details-panel) .section-intro { margin-bottom: 1.5rem; }
+.model-tile, .role, .note { scroll-margin-top: 1.5rem; }
+.model-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem 3rem;
+}
+.model-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  height: 100%;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.model-tile .blog-post-meta,
+.details-panel .blog-post-meta {
+  margin-bottom: 0.3rem;
+}
+.model-tile .h04 {
+  margin-bottom: 0.6rem;
+}
+.model-tile:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--accent);
+  background: none;
+}
+.model-tile:is(:hover, [aria-expanded="true"]) .h04 {
+  color: var(--accent);
+}
+.details-panel {
+  background: var(--panel);
+  padding: 3rem;
+  scroll-margin-top: 1.5rem;
+  margin-bottom: 3rem;
+}
+.details-panel button {
+  float: right;
+  margin: 0 0 1.5rem 1.5rem;
+}
+.details-panel .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 3rem;
+  margin-bottom: 0;
+}
+.details-panel .fields div {
+  margin-top: 0;
+}
+[data-mode="dark"] #root :is(input, select) {
+  border-color: var(--line);
+  background: var(--surface);
+}
+[data-mode="dark"] #root :is(pre, code) {
+  background: var(--panel);
+}
+[data-mode="dark"] #root :is(.h04, .details-panel h2) {
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .chapters button {
+    display: none;
+  }
+  .chapters select {
+    display: block;
+  }
+  .chapters {
+    margin-bottom: 3rem;
+  }
+  .model-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .map-toolbar,
+  .faq-toolbar {
+    display: block;
+  }
+  .map-toolbar .chapters, #root .faq-toolbar select {
+    margin-top: 1.2rem;
+  }
+  .faq-toolbar select {
+    max-width: none;
+  }
+  .role summary {
+    min-height: 0;
+  }
+  .role .timeline-header p {
+    margin-bottom: 0;
+  }
+  .role .timeline-content {
+    margin-top: 0.6rem;
+  }
+}
+@media (max-width: 600px) {
+  #root {
+    margin-top: 1.5rem;
+  }
+  .tool-list,
+  .details-panel .fields,
+  .model-grid {
+    grid-template-columns: 1fr;
+  }
+  .model-grid {
+    gap: 0;
+  }
+  .details-panel {
+    padding: 1.8rem;
+  }
+  .note button {
+    min-height: 3rem;
+  }
+}

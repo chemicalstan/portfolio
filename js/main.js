@@ -1,291 +1,110 @@
-/** 
- * ===================================================================
- * main js
- *
- * ------------------------------------------------------------------- 
- */ 
+/* Shared page behaviour. site.js creates the menu and footer first. */
+(function ($) {
+   "use strict";
 
-(function($) {
+   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-	"use strict";
+   // Retry an interrupted local image once, including failures before this script ran.
+   function retryImage(image) {
+      if (!(image instanceof HTMLImageElement) || image.dataset.retried) return;
+      var url = new URL(image.src);
+      if (url.origin !== location.origin || !url.pathname.startsWith("/images/")) return;
+      image.dataset.retried = "true";
+      url.searchParams.set("retry", "1");
+      image.src = url.href;
+   }
+   document.addEventListener("error", function (event) {
+      retryImage(event.target);
+   }, true);
+   for (var image of Array.from(document.images)) {
+      if (image.complete && !image.naturalWidth) retryImage(image);
+   }
 
-	/*---------------------------------------------------- */
-	/* Preloader
-	------------------------------------------------------ */ 
-   $(window).load(function() {
+   var home = $("body").hasClass("home");
+   if (home && $.fn.fitText) {
+      $("#intro h1").fitText(1, { maxFontSize: "84px" });
+   }
 
-      // will first fade out the loading animation 
-    	$("#loader").fadeOut("slow", function(){
-
-        // will fade out the whole DIV that covers the website.
-        $("#preloader").delay(300).fadeOut("slow");
-
-      });       
-
-  	})
-
-
-  	/*---------------------------------------------------- */
-  	/* FitText Settings
-  	------------------------------------------------------ */
-  	setTimeout(function() {
-
-   	$('#intro h1').fitText(1, { minFontSize: '42px', maxFontSize: '84px' });
-
-  	}, 100);
-
-
-	/*---------------------------------------------------- */
-	/* FitVids
-	------------------------------------------------------ */ 
-  	$(".fluid-video-wrapper").fitVids();
-
-
-	/*---------------------------------------------------- */
-	/* Owl Carousel
-	------------------------------------------------------ */ 
-	$("#owl-slider").owlCarousel({
-        navigation: false,
-        pagination: true,
-        itemsCustom : [
-	        [0, 1],
-	        [700, 2],
-	        [960, 3]
-	     ],
-        navigationText: false
-    });
-
-
-	/*----------------------------------------------------- */
-	/* Alert Boxes
-  	------------------------------------------------------- */
-	$('.alert-box').on('click', '.close', function() {
-	  $(this).parent().fadeOut(500);
-	});	
-
-
-	/*----------------------------------------------------- */
-	/* Stat Counter
-  	------------------------------------------------------- */
-   var statSection = $("#stats"),
-       stats = $(".stat-count");
-
-   statSection.waypoint({
-
-   	handler: function(direction) {
-
-      	if (direction === "down") {       		
-
-			   stats.each(function () {
-				   var $this = $(this);
-
-				   $({ Counter: 0 }).animate({ Counter: $this.text() }, {
-				   	duration: 4000,
-				   	easing: 'swing',
-				   	step: function (curValue) {
-				      	$this.text(Math.ceil(curValue));
-				    	}
-				  	});
-				});
-
-       	} 
-
-       	// trigger once only
-       	this.destroy();      	
-
-		},
-			
-		offset: "90%"
-	
-	});	
-
-
-	/*---------------------------------------------------- */
-	/*	Masonry
-	------------------------------------------------------ */
-	var containerProjects = $('#folio-wrapper');
-
-	containerProjects.imagesLoaded( function() {
-
-		containerProjects.masonry( {		  
-		  	itemSelector: '.folio-item',
-		  	resize: true 
-		});
-
-	});
-
-
-	/*----------------------------------------------------*/
-	/*	Modal Popup
-	------------------------------------------------------*/
-   $('.item-wrap a').magnificPopup({
-
-      type:'inline',
-      fixedContentPos: false,
-      removalDelay: 300,
-      showCloseBtn: false,
-      mainClass: 'mfp-fade'
-
-   });
-
-   $(document).on('click', '.popup-modal-dismiss', function (e) {
-   	e.preventDefault();
-   	$.magnificPopup.close();
-   });
-
-	
-	/*-----------------------------------------------------*/
-  	/* Navigation Menu
-   ------------------------------------------------------ */  
-   var toggleButton = $('.menu-toggle'),
-       nav = $('.main-navigation');
-
-   // toggle button
-   toggleButton.on('click', function(e) {
-
-		e.preventDefault();
-		toggleButton.toggleClass('is-clicked');
-		nav.slideToggle();
-
-	});
-
-   // nav items
-  	nav.find('li a').on("click", function() {   
-
-   	// update the toggle button 		
-   	toggleButton.toggleClass('is-clicked'); 
-   	// fadeout the navigation panel
-   	nav.fadeOut();   		
-   	     
-  	});
-
-
-   /*---------------------------------------------------- */
-  	/* Highlight the current section in the navigation bar
-  	------------------------------------------------------ */
-	var sections = $("section"),
-	navigation_links = $("#main-nav-wrap li a");	
-
-	sections.waypoint( {
-
-       handler: function(direction) {
-
-		   var active_section;
-
-			active_section = $('section#' + this.element.id);
-
-			if (direction === "up") active_section = active_section.prev();
-
-			var active_link = $('#main-nav-wrap a[href="#' + active_section.attr("id") + '"]');			
-
-         navigation_links.parent().removeClass("current");
-			active_link.parent().addClass("current");
-
-		}, 
-
-		offset: '25%'
-	});
-
-
-	/*---------------------------------------------------- */
-  	/* Smooth Scrolling
-  	------------------------------------------------------ */
-  	$('.smoothscroll').on('click', function (e) {
-	 	
-	 	e.preventDefault();
-
-   	var target = this.hash,
-    	$target = $(target);
-
-    	$('html, body').stop().animate({
-       	'scrollTop': $target.offset().top
-      }, 800, 'swing', function () {
-      	window.location.hash = target;
+   // Let the first portrait paint. CSS releases the page even if a request stalls.
+   function revealPage() {
+      var minimum = home ? 450 : 0;
+      var delay = reducedMotion ? 0 : Math.max(0, minimum - performance.now());
+      $("#preloader").stop(true).delay(delay).fadeOut(reducedMotion ? 0 : 160);
+   }
+   if (document.readyState === "complete") {
+      revealPage();
+   } else {
+      var deadline = setTimeout(revealPage, Math.max(0, 1550 - performance.now()));
+      $(window).one("load", function () {
+         clearTimeout(deadline);
+         revealPage();
       });
+   }
 
-  	});  
-  
+   // Navigation menu
+   var toggleButton = $(".menu-toggle");
+   var nav = $(".main-navigation");
+   var introButton = $("#intro [aria-controls=main-nav-wrap]");
+   var menuButtons = toggleButton.add(introButton);
+   var opener;
 
-   /*---------------------------------------------------- */
-	/*  Placeholder Plugin Settings
-	------------------------------------------------------ */ 
-	$('input, textarea, select').placeholder()  
+   function showMenu(open) {
+      toggleButton.toggleClass("is-clicked", open);
+      menuButtons.attr("aria-expanded", open);
+      $(".top-bar").toggleClass("menu-open", open);
+      nav.toggle(open);
+      if (!open) nav.find("details").prop("open", false);
+   }
 
+   function closeMenu() {
+      if (toggleButton.hasClass("is-clicked")) showMenu(false);
+   }
 
-  	/*---------------------------------------------------- */
-	/*	contact form
-	------------------------------------------------------ */
+   menuButtons.on("click", function () {
+      opener = this;
+      showMenu(!toggleButton.hasClass("is-clicked"));
+      if (this === introButton[0] && nav.is(":visible")) {
+         nav.find("[data-page=portfolio]").trigger("focus");
+      }
+   });
+   nav.on("click", "a", closeMenu);
+   $(document).on("click focusin", function (event) {
+      if (!$(event.target).closest(".top-bar, #intro [aria-controls=main-nav-wrap]").length) closeMenu();
+   }).on("keydown", function (event) {
+      if (event.key === "Escape" && toggleButton.hasClass("is-clicked")) {
+         closeMenu();
+         opener.focus();
+      }
+   });
 
-	/* local validation */
-	$('#contactForm').validate({
+   // Smooth scrolling for the Contact Me and Back to top links.
+   $(".smoothscroll").on("click", function (event) {
+      var target = document.getElementById(this.hash.slice(1));
+      if (!target) return;
 
-		/* submit via ajax */
-		submitHandler: function(form) {
+      event.preventDefault();
+      $("html, body").stop().animate({
+         scrollTop: $(target).offset().top
+      }, reducedMotion ? 0 : 800, "swing").promise().done(function () {
+         window.location.hash = target.id;
+      });
+   });
 
-			var sLoader = $('#submit-loader');
+   // Animate once per crossing, even when a scroll produces many events.
+   var backToTop = $("#go-top");
+   var visible = false;
 
-			$.ajax({      	
+   function updateBackToTop() {
+      var show = window.scrollY >= 300;
+      if (visible === show) return;
+      visible = show;
+      backToTop.stop(true, true);
+      if (show) backToTop.fadeIn(reducedMotion ? 0 : 400);
+      else backToTop.fadeOut(reducedMotion ? 0 : 400);
+   }
 
-		      type: "POST",
-		      url: "inc/sendEmail.php",
-		      data: $(form).serialize(),
-		      beforeSend: function() { 
-
-		      	sLoader.fadeIn(); 
-
-		      },
-		      success: function(msg) {
-
-	            // Message was sent
-	            if (msg == 'OK') {
-	            	sLoader.fadeOut(); 
-	               $('#message-warning').hide();
-	               $('#contactForm').fadeOut();
-	               $('#message-success').fadeIn();   
-	            }
-	            // There was an error
-	            else {
-	            	sLoader.fadeOut(); 
-	               $('#message-warning').html(msg);
-		            $('#message-warning').fadeIn();
-	            }
-
-		      },
-		      error: function() {
-
-		      	sLoader.fadeOut(); 
-		      	$('#message-warning').html("Something went wrong. Please try again.");
-		         $('#message-warning').fadeIn();
-
-		      }
-
-	      });     		
-  		}
-
-	});
-
-
- 	/*----------------------------------------------------- */
-  	/* Back to top
-   ------------------------------------------------------- */ 
-	var pxShow = 300; // height on which the button will show
-	var fadeInTime = 400; // how slow/fast you want the button to show
-	var fadeOutTime = 400; // how slow/fast you want the button to hide
-	var scrollSpeed = 300; // how slow/fast you want the button to scroll to top. can be a value, 'slow', 'normal' or 'fast'
-
-   // Show or hide the sticky footer button
-	jQuery(window).scroll(function() {
-
-		if (!( $("#header-search").hasClass('is-visible'))) {
-
-			if (jQuery(window).scrollTop() >= pxShow) {
-				jQuery("#go-top").fadeIn(fadeInTime);
-			} else {
-				jQuery("#go-top").fadeOut(fadeOutTime);
-			}
-
-		}		
-
-	});		
-
+   if (backToTop.length) {
+      $(window).on("pageshow scroll", updateBackToTop);
+      updateBackToTop();
+   }
 })(jQuery);

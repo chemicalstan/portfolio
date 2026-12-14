@@ -1,13 +1,7 @@
-/**
- * Medium Blog Feed
- * Renders articles from the local articles.json, refreshed by a GitHub
- * Action on every push (see .github/workflows/refresh-articles.yml).
- */
-
-(function () {
+// The feed refresh runs outside the browser. Visitors only fetch articles.json.
+(function ($) {
   'use strict';
 
-  var MEDIUM_PROFILE = 'https://medium.com/@chemicalstan15';
   var MAX_ARTICLES = 6;
 
   function escapeHtml(text) {
@@ -29,54 +23,61 @@
     });
   }
 
+  // Medium's post IDs are stable even if a title changes.
+  var topics = {
+    b55d3f7ca20c: 'Engineering',
+    '14f3becdf73a': 'Finance',
+    '255d8597f5f6': 'Engineering'
+  };
+
   function articleHTML(article) {
+    var id = article.link.split('-').pop();
+    var topic = article.topic || topics[id] || 'Random';
+    var meta = [formatDate(article.pubDate), escapeHtml(topic)];
+    if (typeof article.substack === 'string' && article.substack.startsWith('https://chemicalstan.substack.com/p/')) {
+      meta.push('<a href="' + escapeHtml(article.substack) +
+        '" target="_blank" rel="noopener noreferrer">Substack</a>');
+    }
+    if (typeof article.discussion === 'string' && article.discussion.startsWith('https://www.linkedin.com/posts/')) {
+      meta.push('<a href="' + escapeHtml(article.discussion) +
+        '" target="_blank" rel="noopener noreferrer" aria-label="Discussion on LinkedIn">Discussion</a>');
+    }
     return (
-      '<div class="blog-post">' +
-        '<h3>' + escapeHtml(article.title) + '</h3>' +
-        '<div class="blog-post-meta">' +
-          '<span><i class="fa fa-calendar"></i>' + formatDate(article.pubDate) + '</span>' +
-        '</div>' +
-        (article.excerpt
-          ? '<p class="blog-post-excerpt">' + escapeHtml(article.excerpt) + '</p>'
-          : '') +
-        '<div class="blog-post-link">' +
-          '<a href="' + escapeHtml(article.link) + '" target="_blank" rel="noopener noreferrer">Read Article</a>' +
-        '</div>' +
-      '</div>'
+      '<li data-topic="' + escapeHtml(topic) + '">' +
+        '<div class="blog-post-meta">' + meta.join(' · ') + '</div>' +
+        '<h3><a href="' + escapeHtml(article.link) + '" target="_blank" rel="noopener noreferrer">' +
+          escapeHtml(article.title) + ' <i class="fa fa-external-link" aria-hidden="true"></i></a></h3>' +
+      '</li>'
     );
   }
 
   function showFallback(container) {
-    container.innerHTML =
-      '<div class="blog-error">' +
-        '<p>Unable to load articles at the moment.</p>' +
-        '<p>Visit my <a href="' + MEDIUM_PROFILE + '" target="_blank" rel="noopener noreferrer">Medium profile</a> directly.</p>' +
-      '</div>';
+    container.innerHTML = '<li>Unable to load articles right now. Please try again later.</li>';
   }
 
   function loadBlogPosts() {
     var container = document.getElementById('blog-posts');
     if (!container) return;
 
-    fetch('articles.json')
-      .then(function (response) {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      })
-      .then(function (data) {
-        var articles = (data && data.articles) || [];
+    $.ajax({ url: '/articles.json', dataType: 'json', timeout: 5000 })
+      .done(function (data) {
+        var articles = Array.isArray(data && data.articles) ? data.articles : [];
+        articles = articles.filter(function (article) {
+          return article && typeof article.title === 'string' &&
+            typeof article.link === 'string' &&
+            (article.link.startsWith('https://medium.com/@chemicalstan15/') ||
+              article.link.startsWith('https://chemicalstan.substack.com/p/'));
+        });
         if (!articles.length) { showFallback(container); return; }
+
         container.innerHTML = articles
           .slice(0, MAX_ARTICLES)
           .map(articleHTML)
           .join('');
+        $(container).trigger('articlesloaded');
       })
-      .catch(function () { showFallback(container); });
+      .fail(function () { showFallback(container); });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', loadBlogPosts);
-  } else {
-    loadBlogPosts();
-  }
-})();
+  loadBlogPosts();
+})(jQuery);

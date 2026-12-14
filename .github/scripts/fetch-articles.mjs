@@ -1,8 +1,20 @@
-// Fetches the Medium RSS feed and writes articles.json at the repo root.
+// Save both public feeds as a static file for GitHub Pages.
 // Zero dependencies; requires Node 18+ (built-in fetch).
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-const FEED_URL = 'https://medium.com/feed/@chemicalstan15';
+const MEDIUM = 'https://medium.com/feed/@chemicalstan15';
+const SUBSTACK = 'https://chemicalstan.substack.com/feed';
+
+// The same article can have different titles on each site.
+// Add public LinkedIn discussions by hand, without account tokens.
+const crossPosts = [
+  {
+    mediumId: '14f3becdf73a',
+    substack: 'https://chemicalstan.substack.com/p/stablecoin-banks-vs-traditional-payment',
+    discussion: 'https://www.linkedin.com/posts/chemicalstan_stablecoin-banks-vs-traditional-payment-activity-7354513139712806912-TIYV'
+  }
+];
+
 const OUT_FILE = 'articles.json';
 const MAX_ARTICLES = 6;
 
@@ -25,32 +37,55 @@ function stripHtml(html) {
     .trim();
 }
 
-const res = await fetch(FEED_URL, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-if (!res.ok) {
-  console.error(`Feed fetch failed: HTTP ${res.status}`);
-  process.exit(1);
+async function readFeed(url, articlePrefix) {
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'Mozilla/5.0' },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!res.ok) throw new Error(`Feed fetch failed for ${url} (HTTP ${res.status})`);
+  const xml = await res.text();
+  const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
+  return items.map((item) => {
+    return {
+      title: stripHtml(textBetween(item, 'title')),
+      link: textBetween(item, 'link').split('?')[0],
+      pubDate: new Date(textBetween(item, 'pubDate')).toISOString(),
+    };
+  })
+    .filter((a) => a.title && a.link.startsWith(articlePrefix));
 }
-const xml = await res.text();
 
-const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
-const articles = items.map((item) => {
-  const excerptSource =
-    textBetween(item, 'description') || textBetween(item, 'content:encoded');
-  const excerpt = stripHtml(excerptSource).slice(0, 140);
-  return {
-    title: stripHtml(textBetween(item, 'title')),
-    link: textBetween(item, 'link').split('?')[0],
-    pubDate: new Date(textBetween(item, 'pubDate')).toISOString(),
-    excerpt,
-  };
-})
-  .filter((a) => a.title && a.link)
+// Keep the previous cache intact if a feed fails or returns an empty page.
+const [medium, substack] = await Promise.all([
+  readFeed(MEDIUM, 'https://medium.com/@chemicalstan15/'),
+  readFeed(SUBSTACK, 'https://chemicalstan.substack.com/p/')
+]);
+if (!medium.length || !substack.length) {
+  throw new Error('Empty feed. Leaving articles.json untouched.');
+}
+
+for (const post of crossPosts) {
+  const original = medium.find(article => article.link.endsWith('-' + post.mediumId));
+  const other = substack.find(article => article.link === post.substack);
+  if (original && other) {
+    original.substack = other.link;
+    substack.splice(substack.indexOf(other), 1);
+  }
+  const article = original || other;
+  if (article) article.discussion = post.discussion;
+}
+
+const articles = medium.concat(substack)
   .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
   .slice(0, MAX_ARTICLES);
 
-if (!articles.length) {
-  console.error('Parsed zero articles; leaving existing articles.json untouched.');
-  process.exit(1);
+// A refresh with identical content should not create a commit just for the time.
+if (existsSync(OUT_FILE)) {
+  const cached = JSON.parse(readFileSync(OUT_FILE, 'utf8'));
+  if (JSON.stringify(cached.articles) === JSON.stringify(articles)) {
+    console.log('Articles unchanged.');
+    process.exit(0);
+  }
 }
 
 writeFileSync(
