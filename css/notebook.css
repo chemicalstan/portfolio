@@ -3,6 +3,25 @@
   margin: 3.6rem auto 0;
   overflow-wrap: anywhere;
 }
+/* Keep the tabs still when the long FAQ heading wraps. */
+@media (max-width: 500px) {
+  .ml main .section-intro {
+    margin-bottom: 1.5rem;
+  }
+  .ml main .section-intro h1 {
+    min-height: 2.5em;
+    display: grid;
+    place-items: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root > div:not([hidden]) {
+    animation: reveal-notes .16s ease-out;
+  }
+  @keyframes reveal-notes {
+    from { opacity: .6; }
+  }
+}
 .chapters {
   margin-bottom: 4.8rem;
 }
@@ -133,7 +152,6 @@
 .chapters button, .model-grid .model-tile {
   transition-property: color, border-color;
 }
-.ml main:has(.details-panel) .section-intro { margin-bottom: 1.5rem; }
 .model-tile, .role, .note { scroll-margin-top: 1.5rem; }
 .model-grid {
   display: grid;

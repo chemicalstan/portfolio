@@ -1,8 +1,8 @@
 // The notebook uses the site's navigation, form, timeline and text styles.
-const e = React.createElement;
-const { useState } = React;
+export const e = React.createElement;
+export const { useState } = React;
 
-function Chapters({ label, options, value, onChange }) {
+export function Chapters({ label, options, value, onChange }) {
   return e(
     "nav",
     { className: "chapters section-links", "aria-label": label },
@@ -25,12 +25,12 @@ function Chapters({ label, options, value, onChange }) {
   );
 }
 
-function Note({ title, meta, expanded, onToggle, children }) {
+export function Note({ id, title, meta, expanded, onToggle, children }) {
   const [open, setOpen] = useState(false);
   const visible = expanded ?? open;
   return e(
     "article",
-    { className: "note" },
+    { id, className: "note" },
     e(
       "h4",
       null,
@@ -49,7 +49,7 @@ function Note({ title, meta, expanded, onToggle, children }) {
   );
 }
 
-function Fields({ items }) {
+export function Fields({ items }) {
   return e(
     "dl",
     { className: "fields" },
@@ -57,7 +57,7 @@ function Fields({ items }) {
   );
 }
 
-function List({ items }) {
+export function List({ items }) {
   return e(
     "ul",
     { className: "disc" },
@@ -65,7 +65,7 @@ function List({ items }) {
   );
 }
 
-function Topic({ title, children }) {
+export function Topic({ title, children }) {
   return e(
     "section",
     { className: "topic" },

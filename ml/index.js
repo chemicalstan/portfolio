@@ -1,3 +1,5 @@
+import { e, Chapters, Fields, Topic } from "../js/notebook.js";
+
 // Each entry has a family, a use case for the map and notes for the expanded view.
 const GROUPS = [
   {
@@ -684,7 +686,7 @@ function DetailPanel({ item, close }) {
   );
 }
 
-function MLWorldMap() {
+export default function MLWorldMap() {
   const [selected, setSelected] = React.useState(null);
   const [search, setSearch] = React.useState("");
   const [type, setType] = React.useState("all");
@@ -771,5 +773,3 @@ function MLWorldMap() {
     ),
   );
 }
-
-ReactDOM.createRoot(document.getElementById("root")).render(e(MLWorldMap));

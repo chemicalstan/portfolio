@@ -1,3 +1,5 @@
+import { e, useState, List, Note } from "../js/notebook.js";
+
 const FAQ_DATA = [
   {
     id: 1,
@@ -297,11 +299,20 @@ function Answer({ text }) {
   });
 }
 
-function FAQ() {
-  const linked = FAQ_DATA.find((q) => q.anchor && location.hash === "#" + q.anchor);
+export default function FAQ({ hash }) {
+  const linked = FAQ_DATA.find((q) => q.anchor && hash === "#" + q.anchor);
   const [open, setOpen] = useState(linked?.id ?? null);
   const [text, setText] = useState("");
   const [category, setCategory] = useState(linked?.category ?? "all");
+
+  // A handbook link can open a question even after an unrelated search.
+  React.useLayoutEffect(() => {
+    if (!linked) return;
+    setText("");
+    setCategory(linked.category);
+    setOpen(linked.id);
+  }, [linked]);
+
   const query = text.trim().toLowerCase();
   const matches = FAQ_DATA.filter(
     (q) =>
@@ -345,6 +356,7 @@ function FAQ() {
         Note,
         {
           key: q.id,
+          id: q.anchor,
           title: q.question,
           meta: category === "all" ? CATEGORIES[q.category] : null,
           expanded: open === q.id,
@@ -355,5 +367,3 @@ function FAQ() {
     ),
   );
 }
-
-ReactDOM.createRoot(document.getElementById("root")).render(e(FAQ));

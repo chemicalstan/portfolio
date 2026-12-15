@@ -1,3 +1,5 @@
+import { e, useState, Chapters, Fields, List, Note, Topic } from "../js/notebook.js";
+
 const ROLES = [
   {
     id: "mle",
@@ -615,7 +617,7 @@ function Chapter({ id }) {
   }
 }
 
-function Handbook() {
+export default function Handbook() {
   const [chapter, setChapter] = useState("roles");
   return e(
     React.Fragment,
@@ -624,5 +626,3 @@ function Handbook() {
     e(Chapter, { id: chapter, key: chapter }),
   );
 }
-
-ReactDOM.createRoot(document.getElementById("root")).render(e(Handbook));

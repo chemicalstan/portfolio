@@ -2587,8 +2587,11 @@ footer .copyright span:last-child::after {
 	footer {
 		text-align: center;
 	}
-	footer .copyright span {
-		display: block;
+	footer .copyright {
+		display: grid;
+	}
+	footer .copyright .motto {
+		grid-row: 2;
 	}
 	footer .copyright span::after {
 		display: none;

@@ -183,8 +183,8 @@
         </div>
         <div class="col-seven tab-full copyright">
           <span>© Copyright ${new Date().getFullYear()}</span>
-          <span class="motto">EXTREME OWNERSHIP</span>
           <span>Chemical Stan</span>
+          <span class="motto">EXTREME OWNERSHIP</span>
         </div>
         <div id="go-top">
           <a class="smoothscroll" href="#top" aria-label="Back to top"><i class="fa fa-long-arrow-up" aria-hidden="true"></i></a>
@@ -206,18 +206,19 @@
   }
 
   function enableEdgePull(previous, next) {
-    const distance = 96; // CSS pixels
-    const hold = 480; // milliseconds
+    const minDuration = 500; // A quick flick should never change pages.
     const cue = $('<div class="edge-pull blog-post-meta" aria-hidden="true"></div>').appendTo("body");
-    cue.css("--hold", hold + "ms");
-    let start, link, timer;
+    const top = $("#about > .row, .sheet");
+    const bottom = $(home ? ".intro-content, .intro-social" : "#contact > .row, footer .copyright, footer .social");
+    top.add(bottom).addClass("pull-content");
+    let drag;
 
     function reset() {
-      if (!start) return;
-      clearTimeout(timer);
-      timer = start = link = null;
-      cue.removeClass("above below holding");
-      document.body.style.removeProperty("--pull");
+      if (!drag) return;
+      clearTimeout(drag.timer);
+      drag.content?.removeClass("pulling").css("--pull", "");
+      drag = null;
+      cue.removeClass("above below").css("--progress", "");
     }
 
     function atEdge(target) {
@@ -229,46 +230,70 @@
     }
 
     function begin(event) {
-      if (start) reset();
+      reset();
       if (event.touches.length !== 1 || window.visualViewport?.scale > 1) return;
       if (event.target.closest("header, a, button, input, textarea, select, summary, pre, .theme, #preloader")) return;
       if (document.querySelector(".menu-open, .mfp-wrap, dialog[open]") || window.getSelection()?.isCollapsed === false) return;
       if (!atEdge(previous) && !atEdge(next)) return;
 
-      start = event.touches[0];
+      // Measure once. Mobile browser controls can resize the viewport during a drag.
+      const touch = event.touches[0];
+      drag = {
+        x: touch.screenX, y: touch.screenY,
+        threshold: Math.min(320, Math.max(144, window.innerHeight * 0.36))
+      };
+    }
+
+    function updateCue() {
+      const arrow = drag.link === previous ? "↑ " : "↓ ";
+      const action = !drag.full ? "Pull" : drag.deliberate ? "Release" : "Hold";
+      cue.text(arrow + action + " for " + drag.link.textContent);
     }
 
     function move(event) {
-      if (!start) return;
+      if (!drag) return;
       if (!event.cancelable || event.touches.length !== 1) return reset();
       const touch = event.touches[0];
-      const dy = touch.clientY - start.clientY;
+      const dy = touch.screenY - drag.y;
       const target = dy > 0 ? previous : next;
-      const sideways = Math.abs(dy) <= Math.abs(touch.clientX - start.clientX);
-      if (sideways || !atEdge(target) || (link && link !== target)) return reset();
+      const distance = Math.abs(dy);
+      if (distance <= Math.abs(touch.screenX - drag.x)) return reset();
+      if (drag.link ? drag.link !== target : !atEdge(target)) return reset();
 
       event.preventDefault();
-      if (!link) {
-        link = target;
-        const above = link === previous;
-        cue.text((above ? "↑ " : "↓ ") + link.textContent).addClass(above ? "above" : "below");
+      if (!drag.link) {
+        drag.link = target;
+        const above = target === previous;
+        drag.content = above ? top : bottom;
+        // A second pull can catch the first one on its way back.
+        const translate = drag.content.css("translate") || "none";
+        drag.from = parseFloat(translate.split(" ")[1]) || 0;
+        drag.content.addClass("pulling");
+        cue.addClass(above ? "above" : "below");
+        drag.timer = setTimeout(() => {
+          drag.deliberate = true;
+          if (drag.full) updateCue();
+        }, minDuration);
       }
 
-      // Each extra pixel of drag moves the visible edge a little less.
-      const offset = 72 * dy / (72 + Math.abs(dy));
-      document.body.style.setProperty("--pull", "0 " + offset + "px");
-      if (Math.abs(dy) < distance) {
-        clearTimeout(timer);
-        timer = null;
-        cue.removeClass("holding");
-      } else if (!timer) {
-        cue.addClass("holding");
-        timer = setTimeout(function () {
-          const destination = link;
-          reset();
-          if (atEdge(destination)) destination.click();
-        }, hold);
+      // Track the finger directly, with more resistance towards the end.
+      const stretch = distance / (210 + distance);
+      const offset = drag.from + (Math.sign(dy) * 144 - drag.from) * stretch;
+      drag.content.css("--pull", "0 " + offset + "px");
+      cue.css("--progress", Math.min(1, distance / drag.threshold));
+      const full = distance >= drag.threshold;
+      if (drag.full !== full) {
+        drag.full = full;
+        updateCue();
       }
+    }
+
+    function release(event) {
+      if (!drag?.full || !drag.deliberate || !atEdge(drag.link)) return reset();
+      const dy = event.changedTouches[0].screenY - drag.y;
+      if ((drag.link === previous ? dy : -dy) < drag.threshold) return reset();
+      // Only a release navigates. Leave the content in place until pagehide.
+      drag.link.click();
     }
 
     // Safari needs the move listener before touchstart. Detach it while reading
@@ -290,7 +315,8 @@
     });
     document.querySelectorAll("#intro, #about, .sheet > .section-intro, footer")
       .forEach(region => observer.observe(region));
-    $(document).on("touchend touchcancel visibilitychange", reset);
+    document.addEventListener("touchend", release, { passive: true });
+    $(document).on("touchcancel visibilitychange", reset);
     $(window).on("pagehide", reset);
   }
 })(jQuery);

@@ -494,17 +494,26 @@ section.timeline-section :is(.timeline-header p, .timeline-loc),
   color: var(--accent);
 }
 
-@media (max-width: 430px) {
-  .ml .tabs { grid-template-columns: 1.14fr 1.18fr 1.12fr .56fr; }
-  .ml .tabs::before { content: none; }
-  .ml .tabs [aria-current] {
-    background: var(--lens);
-    box-shadow: var(--edge);
+/* Keep the sliding highlight on phones. FAQ takes half a column. */
+@media (min-width: 361px) and (max-width: 430px) {
+  .ml .tabs {
+    --count: 3.5;
+    grid-template-columns: 2fr 2fr 2fr 1fr;
   }
+  .ml .tabs::before { transform-origin: left; }
+  .ml .tabs:has(:nth-child(4)[aria-current])::before {
+    transform: translateX(300%) scaleX(.5);
+    border-radius: 52px / 26px;
+  }
+}
+@media (max-width: 430px) {
   .interests .tabs { margin-bottom: 2.4rem; }
 }
 @media (max-width: 360px) {
-  .ml .tabs { grid-template-columns: repeat(2, 1fr); border-radius: 25px; }
+  .ml .tabs { --count: 2; border-radius: 25px; }
+  .ml .tabs::before { height: calc((100% - 8px) / 2); }
+  .ml .tabs:has(:nth-child(3)[aria-current])::before { transform: translateY(100%); }
+  .ml .tabs:has(:nth-child(4)[aria-current])::before { transform: translate(100%, 100%); }
 }
 
 .writing {
@@ -771,12 +780,14 @@ details[open] .cover-preview {
   transform: translateX(-4px);
 }
 
-/* A pull moves the content nearest the finger. Fixed navigation stays in place. */
+/* Follow the finger without easing. Only animate the return after a cancelled pull. */
 @media (prefers-reduced-motion: no-preference) {
-  .intro-content, .intro-social, #about > .row, .sheet,
-  #contact > .row, footer .copyright, footer .social {
+  .pull-content {
     translate: var(--pull, none);
-    transition: translate .22s var(--spring);
+    transition: translate .32s cubic-bezier(.22, 1, .36, 1);
+  }
+  .pulling {
+    transition: none;
   }
 }
 .edge-pull {
@@ -788,6 +799,9 @@ details[open] .cover-preview {
   border-radius: 2rem;
   margin: 0;
   padding: .3rem 1.6rem;
+  justify-content: center;
+  min-width: 20rem;
+  white-space: nowrap;
   pointer-events: none;
   color: #fff;
   opacity: 0;
@@ -801,11 +815,8 @@ details[open] .cover-preview {
   inset: auto 0 0;
   height: 3px;
   background: #ff0077;
-  transform: scaleX(0);
-}
-.edge-pull.holding::after {
-  transform: scaleX(1);
-  transition: transform var(--hold) linear;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
 }
 
 /* X is the only brand missing from the bundled icon font. */

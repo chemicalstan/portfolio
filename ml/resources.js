@@ -1,3 +1,5 @@
+import { e, useState, Chapters, Note, Topic } from "../js/notebook.js";
+
 const LEVELS = [
   {
     id: "L1",
@@ -146,7 +148,7 @@ const FORMATS = {
   paper: "Paper",
 };
 
-function Resources() {
+export default function Resources() {
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState(null);
   const options = [["all", "All"], ...LEVELS.map((level) => [level.id, level.title])];
@@ -183,5 +185,3 @@ function Resources() {
     ),
   );
 }
-
-ReactDOM.createRoot(document.getElementById("root")).render(e(Resources));
