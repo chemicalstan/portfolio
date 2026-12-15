@@ -28,7 +28,7 @@ jobs:
       - name: Check page and asset paths
         run: node .github/scripts/check-links.mjs
 
-      - name: Fetch Medium and Substack articles
+      - name: Fetch Medium articles and attach LinkedIn discussions
         run: node .github/scripts/fetch-articles.mjs
 
       - name: Commit if changed

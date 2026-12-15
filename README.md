@@ -44,11 +44,11 @@ Add each film once in Movie Catalogue. Copy a film entry, update the cover, link
 
 ### Blog and Learning
 
-GitHub Pages serves the static site from the repository root. No app server or database is required. The Medium and Substack feeds are cached in `articles.json`. Run `node .github/scripts/fetch-articles.mjs` with Node.js 18 or later before publishing. If a feed fails, the workflow reports a warning and reuses its saved articles. The other feed can still refresh. If a runner cannot fetch a feed, run the same command locally and include the updated file in the next push.
+GitHub Pages serves the static site from the repository root. Run `node .github/scripts/fetch-articles.mjs` with Node.js 18 or later before publishing. It saves the six most recent Medium articles in `articles.json`. If Medium is unavailable, the workflow reports a warning and reuses the saved articles.
 
 The existing refresh workflow also runs on pushes to main or manual dispatch. For branch-based Pages publishing, a commit from the workflow token does not itself trigger a [Pages rebuild](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site). Include the refreshed file in the next normal deployment.
 
-Add alternate editions and public LinkedIn discussion links to `crossPosts` in the fetch script. This keeps one entry per article. The site does not read a LinkedIn account. Topic labels live in `js/medium-blog.js`. Untagged posts appear under Random.
+To link a LinkedIn discussion, add the Medium story ID and the public LinkedIn post URL to `discussions` in the fetch script, then run it again. The ID follows the last hyphen in the Medium story URL. The discussion appears beside the article. The site does not read a LinkedIn account. Topic labels live in `js/medium-blog.js`. Untagged posts appear under Random.
 
 The homepage and footer share one link list in `js/site.js`. Medium uses the existing Font Awesome book icon. The local X icon comes from [Simple Icons](https://github.com/simple-icons/simple-icons).
 

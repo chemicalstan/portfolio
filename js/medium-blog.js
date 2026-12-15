@@ -34,10 +34,6 @@
     var id = article.link.split('-').pop();
     var topic = article.topic || (Object.hasOwn(topics, id) ? topics[id] : 'Random');
     var meta = [formatDate(article.pubDate), escapeHtml(topic)];
-    if (typeof article.substack === 'string' && article.substack.startsWith('https://chemicalstan.substack.com/p/')) {
-      meta.push('<a href="' + escapeHtml(article.substack) +
-        '" target="_blank" rel="noopener noreferrer">Substack</a>');
-    }
     if (typeof article.discussion === 'string' && article.discussion.startsWith('https://www.linkedin.com/posts/')) {
       meta.push('<a href="' + escapeHtml(article.discussion) +
         '" target="_blank" rel="noopener noreferrer" aria-label="Discussion on LinkedIn">Discussion</a>');
@@ -65,8 +61,7 @@
         articles = articles.filter(function (article) {
           return article && typeof article.title === 'string' &&
             typeof article.link === 'string' &&
-            (article.link.startsWith('https://medium.com/@chemicalstan15/') ||
-              article.link.startsWith('https://chemicalstan.substack.com/p/'));
+            article.link.startsWith('https://medium.com/@chemicalstan15/');
         });
         if (!articles.length) { showFallback(container); return; }
 
