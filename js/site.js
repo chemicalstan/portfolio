@@ -244,10 +244,10 @@
       };
     }
 
-    function updateCue() {
-      const arrow = drag.link === previous ? "↑ " : "↓ ";
-      const action = !drag.full ? "Pull" : drag.deliberate ? "Release" : "Hold";
-      cue.text(arrow + action + " for " + drag.link.textContent);
+    function updateProgress() {
+      // The bar only fills completely when releasing would navigate.
+      const progress = Math.min(drag.distance / drag.threshold, drag.deliberate ? 1 : 0.9);
+      cue.css("--progress", progress);
     }
 
     function move(event) {
@@ -269,10 +269,10 @@
         const translate = drag.content.css("translate") || "none";
         drag.from = parseFloat(translate.split(" ")[1]) || 0;
         drag.content.addClass("pulling");
-        cue.addClass(above ? "above" : "below");
+        cue.text(target.textContent).addClass(above ? "above" : "below");
         drag.timer = setTimeout(() => {
           drag.deliberate = true;
-          if (drag.full) updateCue();
+          updateProgress();
         }, minDuration);
       }
 
@@ -280,16 +280,12 @@
       const stretch = distance / (210 + distance);
       const offset = drag.from + (Math.sign(dy) * 144 - drag.from) * stretch;
       drag.content.css("--pull", "0 " + offset + "px");
-      cue.css("--progress", Math.min(1, distance / drag.threshold));
-      const full = distance >= drag.threshold;
-      if (drag.full !== full) {
-        drag.full = full;
-        updateCue();
-      }
+      drag.distance = distance;
+      updateProgress();
     }
 
     function release(event) {
-      if (!drag?.full || !drag.deliberate || !atEdge(drag.link)) return reset();
+      if (!drag?.deliberate || drag.distance < drag.threshold || !atEdge(drag.link)) return reset();
       const dy = event.changedTouches[0].screenY - drag.y;
       if ((drag.link === previous ? dy : -dy) < drag.threshold) return reset();
       // Only a release navigates. Leave the content in place until pagehide.

@@ -800,7 +800,7 @@ details[open] .cover-preview {
   margin: 0;
   padding: .3rem 1.6rem;
   justify-content: center;
-  min-width: 20rem;
+  min-width: 12rem;
   white-space: nowrap;
   pointer-events: none;
   color: #fff;
