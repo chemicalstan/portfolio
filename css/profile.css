@@ -1,6 +1,9 @@
 /* Extensions to the original portfolio. Keep its header, intro, timeline and gallery. */
 :root {
   color-scheme: light;
+  --footer: #151515;
+  background-color: var(--surface);
+  overscroll-behavior-y: none;
   --surface: #ebebeb;
   --ink: #313131;
   --muted: #6e6e6e;
@@ -30,6 +33,20 @@
   --edge: inset 0 1px 1px #ffffff94, inset 0 -1px 1px #ffffff55, inset 1px 0 1px #ffffff38,
           inset -1px 0 1px #ffffff22, 0 2px 6px #0006;
 }
+/* Match the canvas exposed by Safari to the visible end of the page. */
+:root:has(> .home) {
+  overscroll-behavior-y: auto; /* Keep native pull to refresh on Home. */
+  background-color: var(--footer);
+}
+:root:has(> .portfolio):not(.at-footer) {
+  background-color: #fff;
+}
+:root[data-mode="dark"]:has(> .portfolio):not(.at-footer) {
+  background-color: var(--panel);
+}
+:root.at-footer {
+  background-color: var(--footer);
+}
 [hidden] {
   display: none !important;
 }
@@ -38,7 +55,10 @@
   outline-offset: 4px;
 }
 body:not(.home) {
-  background: var(--surface);
+  /* Safari uses the body's solid colour behind its controls. Keep the content
+     surface independent so changing the toolbar tint never recolours the page. */
+  background-color: inherit;
+  background-image: linear-gradient(var(--surface), var(--surface));
   height: auto;
   min-height: 100%;
 }
@@ -85,7 +105,8 @@ header {
   pointer-events: none;
 }
 header .top-bar::before,
-.main-navigation {
+.main-navigation,
+.edge-pull {
   background: linear-gradient(150deg, #ffffff15, transparent 50%, #ffffff08), #121216d9;
   box-shadow: inset 0 1px 1px #ffffff80, inset 0 -1px 1px #ffffff30,
     inset 1px 0 1px #ffffff33, inset -1px 0 1px #ffffff22, 0 8px 22px #0002, 0 2px 5px #0002;
@@ -184,9 +205,16 @@ header .logo { margin: 19px 0 0 19px; }
   height: 44px;
   margin: 0;
 }
-body > .theme {
+/* Keep both controls on the same row, even when a browser pulls the page down. */
+body:not(.home) > header {
+  position: sticky;
+  min-height: 0;
+  height: 0;
+}
+header > .theme {
   position: absolute;
-  top: 11px;
+  pointer-events: auto;
+  top: 15px;
   right: max(4%, calc((100% - 1060px) / 2));
 }
 .home .theme {
@@ -743,6 +771,43 @@ details[open] .cover-preview {
   transform: translateX(-4px);
 }
 
+/* A pull moves the content nearest the finger. Fixed navigation stays in place. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-content, .intro-social, #about > .row, .sheet,
+  #contact > .row, footer .copyright, footer .social {
+    translate: var(--pull, none);
+    transition: translate .22s var(--spring);
+  }
+}
+.edge-pull {
+  position: fixed;
+  z-index: 599;
+  left: 50%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border-radius: 2rem;
+  margin: 0;
+  padding: .3rem 1.6rem;
+  pointer-events: none;
+  color: #fff;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.edge-pull.above { top: 74px; opacity: 1; }
+.edge-pull.below { bottom: max(8px, env(safe-area-inset-bottom)); opacity: 1; }
+.edge-pull::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #ff0077;
+  transform: scaleX(0);
+}
+.edge-pull.holding::after {
+  transform: scaleX(1);
+  transition: transform var(--hold) linear;
+}
+
 /* X is the only brand missing from the bundled icon font. */
 .social-icon {
   display: inline-block;
@@ -755,7 +820,7 @@ details[open] .cover-preview {
 }
 /* One contact section and footer on all interior pages. */
 footer {
-  background: #151515;
+  background: var(--footer);
   color: #b5b5b5;
 }
 #contact .contact-info a {
@@ -788,10 +853,10 @@ html {
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  header .top-bar::before, .main-navigation, .covers .overlay { background: #1b1b1e; }
+  header .top-bar::before, .main-navigation, .edge-pull, .covers .overlay { background: #1b1b1e; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  header .top-bar::before, .main-navigation, .covers .overlay { background: #171718; }
+  header .top-bar::before, .main-navigation, .edge-pull, .covers .overlay { background: #171718; }
   .theme span, .interests .tabs, .ml .tabs { background: var(--panel); }
 }
 @media (prefers-reduced-motion: reduce) {

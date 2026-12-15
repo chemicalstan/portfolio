@@ -25,11 +25,20 @@
       $("#intro h1").fitText(1, { maxFontSize: "84px" });
    }
 
-   // Let the first portrait paint. CSS releases the page even if a request stalls.
+   // Keep the original two fades on arrival. Internal navigation stays quick.
+   var arrival = home && !document.referrer.startsWith(location.origin + "/");
    function revealPage() {
-      var minimum = home ? 450 : 0;
-      var delay = reducedMotion ? 0 : Math.max(0, minimum - performance.now());
-      $("#preloader").stop(true).delay(delay).fadeOut(reducedMotion ? 0 : 160);
+      var overlay = $("#preloader");
+      if (!arrival || reducedMotion) {
+         overlay.fadeOut(reducedMotion ? 0 : 160);
+         return;
+      }
+
+      // 600 ms spinner fade, 300 ms pause, 600 ms overlay fade. Shorten on slow loads.
+      var scale = Math.min(1, Math.max(0, 1800 - performance.now()) / 1500);
+      $("#loader").fadeOut(600 * scale, function () {
+         overlay.delay(300 * scale).fadeOut(600 * scale);
+      });
    }
    if (document.readyState === "complete") {
       revealPage();

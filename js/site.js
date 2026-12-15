@@ -31,8 +31,8 @@
                 <a href="${portfolio}#portfolio">Projects</a>
               </details>
             </li>
-            <li><a href="/interests/" data-page="interests">Interests</a></li>
             <li><a href="/blog/" data-page="blog">Blog</a></li>
+            <li><a href="/interests/" data-page="interests">Interests</a></li>
             <li><a href="/ml/handbook.html" data-page="ml">Learning</a></li>
             <li><a href="${home ? portfolio : ''}#contact" data-page="contact">Contact Me</a></li>
           </ul>
@@ -77,7 +77,7 @@
   if (home) {
     $("<li>").append(theme).appendTo(".main-navigation");
   } else {
-    theme.insertAfter("header");
+    theme.appendTo("header");
   }
 
   const toggle = theme.find("input");
@@ -190,4 +190,107 @@
           <a class="smoothscroll" href="#top" aria-label="Back to top"><i class="fa fa-long-arrow-up" aria-hidden="true"></i></a>
         </div>
       </div>`);
+
+  // Match Safari's page background to the shared footer as it comes into view.
+  const copyright = document.querySelector("footer .copyright");
+  if (copyright && "IntersectionObserver" in window) {
+    const tint = new IntersectionObserver(([entry]) => {
+      document.documentElement.classList.toggle("at-footer", entry.isIntersecting);
+    });
+    tint.observe(copyright);
+  }
+
+  // Only a new, outward pull at a page edge can follow a menu link.
+  if (current >= 0 && navigator.maxTouchPoints && "IntersectionObserver" in window) {
+    enableEdgePull(pages[current - 1], pages[current + 1]);
+  }
+
+  function enableEdgePull(previous, next) {
+    const distance = 96; // CSS pixels
+    const hold = 480; // milliseconds
+    const cue = $('<div class="edge-pull blog-post-meta" aria-hidden="true"></div>').appendTo("body");
+    cue.css("--hold", hold + "ms");
+    let start, link, timer;
+
+    function reset() {
+      if (!start) return;
+      clearTimeout(timer);
+      timer = start = link = null;
+      cue.removeClass("above below holding");
+      document.body.style.removeProperty("--pull");
+    }
+
+    function atEdge(target) {
+      if (!target) return false;
+      if (target === previous) return window.scrollY <= 1;
+      // Contact is already visible at the end of Learning and on direct Contact visits.
+      return target.dataset.page !== "contact" && location.hash !== "#contact"
+        && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    }
+
+    function begin(event) {
+      if (start) reset();
+      if (event.touches.length !== 1 || window.visualViewport?.scale > 1) return;
+      if (event.target.closest("header, a, button, input, textarea, select, summary, pre, .theme, #preloader")) return;
+      if (document.querySelector(".menu-open, .mfp-wrap, dialog[open]") || window.getSelection()?.isCollapsed === false) return;
+      if (!atEdge(previous) && !atEdge(next)) return;
+
+      start = event.touches[0];
+    }
+
+    function move(event) {
+      if (!start) return;
+      if (!event.cancelable || event.touches.length !== 1) return reset();
+      const touch = event.touches[0];
+      const dy = touch.clientY - start.clientY;
+      const target = dy > 0 ? previous : next;
+      const sideways = Math.abs(dy) <= Math.abs(touch.clientX - start.clientX);
+      if (sideways || !atEdge(target) || (link && link !== target)) return reset();
+
+      event.preventDefault();
+      if (!link) {
+        link = target;
+        const above = link === previous;
+        cue.text((above ? "↑ " : "↓ ") + link.textContent).addClass(above ? "above" : "below");
+      }
+
+      // Each extra pixel of drag moves the visible edge a little less.
+      const offset = 72 * dy / (72 + Math.abs(dy));
+      document.body.style.setProperty("--pull", "0 " + offset + "px");
+      if (Math.abs(dy) < distance) {
+        clearTimeout(timer);
+        timer = null;
+        cue.removeClass("holding");
+      } else if (!timer) {
+        cue.addClass("holding");
+        timer = setTimeout(function () {
+          const destination = link;
+          reset();
+          if (atEdge(destination)) destination.click();
+        }, hold);
+      }
+    }
+
+    // Safari needs the move listener before touchstart. Detach it while reading
+    // the middle of a page so ordinary scrolling never waits for this handler.
+    const visible = new Set();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      if (visible.size) {
+        document.addEventListener("touchstart", begin, { passive: true });
+        document.addEventListener("touchmove", move, { passive: false });
+      } else {
+        document.removeEventListener("touchstart", begin);
+        document.removeEventListener("touchmove", move);
+        reset();
+      }
+    });
+    document.querySelectorAll("#intro, #about, .sheet > .section-intro, footer")
+      .forEach(region => observer.observe(region));
+    $(document).on("touchend touchcancel visibilitychange", reset);
+    $(window).on("pagehide", reset);
+  }
 })(jQuery);
